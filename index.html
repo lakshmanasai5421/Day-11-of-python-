@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sequence Comprehension in Python</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Times New Roman', Times, serif;
+    background: #f5f6f8;
+    color: #2d3748;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: #1a365d;
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+  }
+  .header-icon {
+    width: 42px; height: 42px; border-radius: 8px;
+    background: rgba(255,255,255,0.14);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; letter-spacing: 1px;
+    font-family: 'Courier New', Courier, monospace;
+    flex-shrink: 0;
+  }
+  .header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+  .header p { font-size: 12px; opacity: 0.7; margin-top: 1px; font-family: Arial, sans-serif; }
+
+  /* HAMBURGER */
+  .hamburger {
+    display: none; background: none; border: none; cursor: pointer;
+    flex-direction: column; gap: 5px; padding: 4px; z-index: 201;
+  }
+  .hamburger span {
+    width: 22px; height: 2px; background: #fff; border-radius: 2px;
+    transition: all 0.3s;
+  }
+
+  /* LAYOUT */
+  .layout { display: flex; min-height: calc(100vh - 58px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px; background: #fff; border-right: 1px solid #e8eaed;
+    padding: 20px 0; position: sticky; top: 58px;
+    height: calc(100vh - 58px); overflow-y: auto; flex-shrink: 0;
+  }
+  .nav-label {
+    font-size: 11px; font-weight: 700; color: #a0aec0; letter-spacing: 1.5px;
+    padding: 0 20px; margin-bottom: 12px; font-family: Arial, sans-serif;
+    text-transform: uppercase;
+  }
+  .nav-btn {
+    display: block; width: 100%; text-align: left; border: none;
+    padding: 11px 20px; font-size: 14px; cursor: pointer;
+    font-family: 'Times New Roman', Times, serif;
+    background: transparent; color: #4a5568; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: #f7fafc; }
+  .nav-btn.active {
+    background: #1a365d; color: #fff; font-weight: 700;
+  }
+
+  /* MAIN */
+  .main {
+    flex: 1; padding: 36px 44px; max-width: 880;
+  }
+
+  /* SECTIONS */
+  .content-section { display: none; }
+  .content-section.active { display: block; }
+
+  .section-title {
+    font-size: 28px; font-weight: 700; color: #1a365d;
+    margin-bottom: 16px; line-height: 1.3;
+  }
+  .sub-heading {
+    font-size: 20px; font-weight: 700; color: #2d3748;
+    margin-bottom: 16px; margin-top: 32px;
+  }
+  .paragraph {
+    font-size: 15px; line-height: 1.78; color: #4a5568;
+    font-family: Arial, sans-serif; margin-bottom: 10px;
+  }
+
+  /* TYPES GRID */
+  .types-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-top: 12px;
+  }
+  .type-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 18px 14px; text-align: center;
+  }
+  .type-num {
+    display: block; font-size: 22px; font-weight: 800; color: #1a365d;
+    font-family: 'Courier New', Courier, monospace; margin-bottom: 4px;
+  }
+  .type-label { font-size: 14px; color: #4a5568; font-weight: 600; font-family: Arial, sans-serif; }
+
+  /* SYNTAX BOX */
+  .syntax-box {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 24px; margin-top: 28px;
+  }
+  .syntax-label {
+    font-size: 13px; font-weight: 700; color: #1a365d; letter-spacing: 1px;
+    margin-bottom: 10px; font-family: Arial, sans-serif; text-transform: uppercase;
+  }
+  .syntax-code {
+    display: block; background: #1a202c; color: #68d391; padding: 14px 18px;
+    border-radius: 6px; font-size: 15px; font-family: 'Courier New', Courier, monospace;
+    overflow-x: auto; white-space: pre-wrap;
+  }
+  .syntax-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px;
+  }
+  .syntax-part {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 8px 12px; background: #f7fafc; border-radius: 6px;
+  }
+  .syntax-part-label {
+    font-size: 13px; font-weight: 700; color: #1a365d;
+    font-family: 'Courier New', Courier, monospace;
+  }
+  .syntax-part-desc { font-size: 13px; color: #718096; font-family: Arial, sans-serif; }
+
+  /* EXAMPLE CARDS */
+  .ex-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 28px; margin-bottom: 20px;
+  }
+  .ex-title { font-size: 17px; font-weight: 700; color: #2d3748; margin-bottom: 6px; }
+  .ex-desc { font-size: 14px; color: #718096; margin-bottom: 12px; font-family: Arial, sans-serif; }
+  .code-block {
+    background: #1a202c; color: #e2e8f0; padding: 16px 18px;
+    border-radius: 6px; font-size: 14px; line-height: 1.65;
+    overflow-x: auto; font-family: 'Courier New', Courier, monospace;
+    white-space: pre-wrap;
+  }
+  .output-box {
+    margin-top: 12px; background: #f7fafc; border: 1px solid #e2e8f0;
+    border-radius: 6px; padding: 10px 16px; display: flex;
+    align-items: center; gap: 12px;
+  }
+  .output-label {
+    font-size: 11px; font-weight: 700; color: #1a365d; letter-spacing: 1px;
+    font-family: Arial, sans-serif; text-transform: uppercase; flex-shrink: 0;
+  }
+  .output-code { font-size: 14px; color: #276749; font-family: 'Courier New', Courier, monospace; }
+
+  /* QUIZ */
+  .score-card {
+    border: 2px solid; border-radius: 10px; padding: 24px 28px;
+    margin-bottom: 28px; display: flex; align-items: center; gap: 20px;
+  }
+  .score-num { font-size: 36px; font-weight: 800; color: #1a365d; }
+  .score-text { font-size: 15px; color: #4a5568; font-family: Arial, sans-serif; }
+
+  .question-card {
+    background: #fff; border-radius: 10px; padding: 22px 26px;
+    margin-bottom: 16px; border: 1px solid #e2e8f0;
+    border-left: 4px solid #e2e8f0;
+  }
+  .question-text {
+    font-size: 15px; font-weight: 600; color: #2d3748;
+    margin-bottom: 14px; line-height: 1.6; font-family: Arial, sans-serif;
+  }
+  .q-num { color: #1a365d; font-weight: 800; font-family: 'Times New Roman', Times, serif; }
+
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .option-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 8px; border: 2px solid #e2e8f0;
+    font-size: 14px; text-align: left; cursor: pointer;
+    font-family: Arial, sans-serif; background: #fff; color: #2d3748;
+    transition: all 0.15s;
+  }
+  .option-btn:hover:not(.disabled) { border-color: #a0aec0; }
+  .option-btn.selected { background: #ebf4ff; border-color: #1a365d; }
+  .option-btn.correct { background: #f0fff4; border-color: #276749; color: #276749; }
+  .option-btn.wrong { background: #fff5f5; border-color: #c53030; color: #c53030; }
+  .option-btn.disabled { cursor: default; }
+
+  .opt-letter {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+    background: #edf2f7; color: #4a5568;
+    font-family: Arial, sans-serif;
+  }
+  .opt-letter.active { background: #1a365d; color: #fff; }
+  .opt-letter.correct-l { background: #276749; color: #fff; }
+  .opt-letter.wrong-l { background: #c53030; color: #fff; }
+
+  .quiz-actions {
+    margin-top: 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .primary-btn {
+    background: #1a365d; color: #fff; border: none; border-radius: 8px;
+    padding: 12px 32px; font-size: 15px; font-weight: 600; cursor: pointer;
+    font-family: 'Times New Roman', Times, serif; transition: opacity 0.2s;
+  }
+  .primary-btn:hover { opacity: 0.9; }
+  .primary-btn.dim { opacity: 0.5; cursor: default; }
+  .progress-text { font-size: 14px; color: #718096; font-family: Arial, sans-serif; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .hamburger { display: flex; }
+    .layout { flex-direction: column; }
+    .sidebar {
+      position: fixed; top: 58px; left: 0; width: 100%;
+      height: auto; max-height: 60vh; z-index: 100;
+      transform: translateY(-110%); transition: transform 0.3s ease;
+      border-radius: 0; border-right: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .sidebar.open { transform: translateY(0); }
+    .main { padding: 20px 16px; }
+    .types-grid { grid-template-columns: 1fr 1fr; }
+    .syntax-grid { grid-template-columns: 1fr; }
+    .options-grid { grid-template-columns: 1fr; }
+    .ex-card { padding: 20px; }
+    .section-title { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <button class="hamburger" id="hamburgerBtn" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="header-icon">Py</div>
+  <div>
+    <h1>Sequence Comprehension</h1>
+    <p>Python Programming</p>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-label">CONTENTS</div>
+    <button class="nav-btn active" onclick="showSection('intro')">Introduction</button>
+    <button class="nav-btn" onclick="showSection('list')">List</button>
+    <button class="nav-btn" onclick="showSection('tuple')">Tuple</button>
+    <button class="nav-btn" onclick="showSection('set')">Set</button>
+    <button class="nav-btn" onclick="showSection('dict')">Dictionary</button>
+    <button class="nav-btn" onclick="showSection('quiz')">Practice Quiz</button>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- INTRO -->
+    <div class="content-section active" id="sec-intro">
+      <h2 class="section-title">Sequence Comprehension in Python</h2>
+      <p class="paragraph">Sequence comprehension in Python is a concise and efficient way to create new sequences from existing iterables such as lists, tuples, strings, or ranges. It allows developers to generate, transform, and filter data in a single readable expression instead of using multiple lines of traditional looping and conditional statements.</p>
+      <p class="paragraph">The main idea behind sequence comprehension is to iterate through each element of a sequence, optionally apply a condition to select specific elements, and then perform an operation on the selected items to produce a new sequence.</p>
+
+      <h3 class="sub-heading">Types of Comprehension</h3>
+      <div class="types-grid">
+        <div class="type-card"><span class="type-num">01</span><span class="type-label">List</span></div>
+        <div class="type-card"><span class="type-num">02</span><span class="type-label">Tuple</span></div>
+        <div class="type-card"><span class="type-num">03</span><span class="type-label">Sets</span></div>
+        <div class="type-card"><span class="type-num">04</span><span class="type-label">Dictionary</span></div>
+      </div>
+    </div>
+
+    <!-- LIST -->
+    <div class="content-section" id="sec-list">
+      <h2 class="section-title">List Comprehension</h2>
+      <p class="paragraph">List comprehension is a Python feature that allows you to create lists in a clean, compact, and efficient way by combining looping, filtering, and transformation in a single expression. It improves code clarity and performance when used appropriately, especially for simple data processing tasks.</p>
+
+      <div class="syntax-box">
+        <div class="syntax-label">Syntax</div>
+        <code class="syntax-code">[expression for item in iterable if condition]</code>
+        <div class="syntax-grid">
+          <div class="syntax-part"><span class="syntax-part-label">expression</span><span class="syntax-part-desc">operation performed on each item</span></div>
+          <div class="syntax-part"><span class="syntax-part-label">item</span><span class="syntax-part-desc">each element from the iterable</span></div>
+          <div class="syntax-part"><span class="syntax-part-label">iterable</span><span class="syntax-part-desc">data source (list, range, etc.)</span></div>
+          <div class="syntax-part"><span class="syntax-part-label">if condition</span><span class="syntax-part-desc">filters elements (optional)</span></div>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">Examples</h3>
+
+      <div class="ex-card">
+        <h4 class="ex-title">Basic Example</h4>
+        <p class="ex-desc">Create a list of squares</p>
+        <pre class="code-block">numbers = [1, 2, 3, 4, 5]
+squares = [x**2 for x in numbers]
+print(squares)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">[1, 4, 9, 16, 25]</code></div>
+      </div>
+
+      <div class="ex-card">
+        <h4 class="ex-title">With Condition (Filtering)</h4>
+        <p class="ex-desc">Get only even numbers</p>
+        <pre class="code-block">numbers = [1, 2, 3, 4, 5, 6]
+evens = [x for x in numbers if x % 2 == 0]
+print(evens)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">[2, 4, 6]</code></div>
+      </div>
+
+      <div class="ex-card">
+        <h4 class="ex-title">With if else (Modification)</h4>
+        <pre class="code-block">numbers = [1, 2, 3, 4]
+result = ["Even" if x % 2 == 0 else "Odd" for x in numbers]
+print(result)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">['Odd', 'Even', 'Odd', 'Even']</code></div>
+      </div>
+
+      <div class="ex-card">
+        <h4 class="ex-title">Nested List Comprehension</h4>
+        <pre class="code-block">pairs = [(x, y) for x in range(2) for y in range(3)]
+print(pairs)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">[(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2)]</code></div>
+      </div>
+    </div>
+
+    <!-- TUPLE -->
+    <div class="content-section" id="sec-tuple">
+      <h2 class="section-title">Tuple Comprehension</h2>
+      <p class="paragraph">A tuple in Python is an ordered collection of elements that is immutable, meaning its values cannot be changed after creation. Tuples are used to store multiple items in a single variable, just like lists, but with one major difference: tuples are fixed and cannot be modified.</p>
+
+      <div class="syntax-box">
+        <div class="syntax-label">Syntax</div>
+        <code class="syntax-code">tuple(expression for item in iterable)</code>
+      </div>
+
+      <h3 class="sub-heading">Examples</h3>
+
+      <div class="ex-card">
+        <h4 class="ex-title">Simple Example (Transformation)</h4>
+        <p class="ex-desc">Create a tuple of squares</p>
+        <pre class="code-block">result = tuple(x**2 for x in range(5))
+print(result)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">(0, 1, 4, 9, 16)</code></div>
+      </div>
+
+      <div class="ex-card">
+        <h4 class="ex-title">With Condition (Filtering)</h4>
+        <p class="ex-desc">Select only even numbers</p>
+        <pre class="code-block">evens = tuple(x for x in range(10) if x % 2 == 0)
+print(evens)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">(0, 2, 4, 6, 8)</code></div>
+      </div>
+
+      <div class="ex-card">
+        <h4 class="ex-title">With Strings</h4>
+        <p class="ex-desc">Convert all words to uppercase</p>
+        <pre class="code-block">words = ["python", "java", "c"]
+result = tuple(word.upper() for word in words)
+print(result)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">('PYTHON', 'JAVA', 'C')</code></div>
+      </div>
+
+      <div class="ex-card">
+        <h4 class="ex-title">Filtering Strings by Length</h4>
+        <pre class="code-block">words = ["apple", "bat", "cat", "elephant"]
+result = tuple(word for word in words if len(word) > 3)
+print(result)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">('apple', 'elephant')</code></div>
+      </div>
+    </div>
+
+    <!-- SET -->
+    <div class="content-section" id="sec-set">
+      <h2 class="section-title">Set Comprehension</h2>
+      <p class="paragraph">Set comprehension is a concise and efficient way to create a set from an existing iterable (like list, tuple, range, or string) by applying an expression and optionally filtering values. It works similarly to list comprehension, but the result is a set, which automatically stores only unique (non duplicate) values.</p>
+
+      <div class="syntax-box">
+        <div class="syntax-label">Syntax</div>
+        <code class="syntax-code">{expression for item in iterable if condition}</code>
+        <div class="syntax-grid">
+          <div class="syntax-part"><span class="syntax-part-label">{ }</span><span class="syntax-part-desc">defines a set</span></div>
+          <div class="syntax-part"><span class="syntax-part-label">expression</span><span class="syntax-part-desc">operation on each item</span></div>
+          <div class="syntax-part"><span class="syntax-part-label">iterable</span><span class="syntax-part-desc">source data</span></div>
+          <div class="syntax-part"><span class="syntax-part-label">if condition</span><span class="syntax-part-desc">filtering (optional)</span></div>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">Examples</h3>
+
+      <div class="ex-card">
+        <h4 class="ex-title">Simple Example (Transformation)</h4>
+        <p class="ex-desc">Create a set of squares</p>
+        <pre class="code-block">result = {x**2 for x in range(5)}
+print(result)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">{0, 1, 4, 9, 16}</code></div>
+      </div>
+
+      <div class="ex-card">
+        <h4 class="ex-title">Transformation + Condition</h4>
+        <p class="ex-desc">Square only even numbers</p>
+        <pre class="code-block">result = {x**2 for x in range(10) if x % 2 == 0}
+print(result)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">{0, 4, 16, 36, 64}</code></div>
+      </div>
+
+      <div class="ex-card">
+        <h4 class="ex-title">Filtering Strings by Length</h4>
+        <pre class="code-block">words = ["apple", "bat", "cat", "elephant"]
+result = {word for word in words if len(word) > 3}
+print(result)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">{'apple', 'elephant'}</code></div>
+      </div>
+    </div>
+
+    <!-- DICTIONARY -->
+    <div class="content-section" id="sec-dict">
+      <h2 class="section-title">Dictionary Comprehension</h2>
+      <p class="paragraph">Dictionary comprehension is a concise and efficient way to create a dictionary (key value pairs) from an existing iterable by applying an expression to generate keys and values, optionally using a condition to filter items. It is similar to list and set comprehension, but instead of single values, it creates pairs of data (key: value).</p>
+
+      <div class="syntax-box">
+        <div class="syntax-label">Syntax</div>
+        <code class="syntax-code">{key_expression: value_expression for item in iterable if condition}</code>
+        <div class="syntax-grid">
+          <div class="syntax-part"><span class="syntax-part-label">{ }</span><span class="syntax-part-desc">defines a dictionary</span></div>
+          <div class="syntax-part"><span class="syntax-part-label">key_expression</span><span class="syntax-part-desc">defines the key</span></div>
+          <div class="syntax-part"><span class="syntax-part-label">value_expression</span><span class="syntax-part-desc">defines the value</span></div>
+          <div class="syntax-part"><span class="syntax-part-label">iterable</span><span class="syntax-part-desc">source data</span></div>
+          <div class="syntax-part"><span class="syntax-part-label">if condition</span><span class="syntax-part-desc">filtering (optional)</span></div>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">Examples</h3>
+
+      <div class="ex-card">
+        <h4 class="ex-title">Simple Example (Number to Square)</h4>
+        <p class="ex-desc">Create a dictionary of numbers and their squares</p>
+        <pre class="code-block">result = {x: x**2 for x in range(5)}
+print(result)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">{0: 0, 1: 1, 2: 4, 3: 9, 4: 16}</code></div>
+      </div>
+
+      <div class="ex-card">
+        <h4 class="ex-title">With Condition (Filtering)</h4>
+        <p class="ex-desc">Get only even numbers and their squares</p>
+        <pre class="code-block">result = {x: x**2 for x in range(10) if x % 2 == 0}
+print(result)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">{0: 0, 2: 4, 4: 16, 6: 36, 8: 64}</code></div>
+      </div>
+
+      <div class="ex-card">
+        <h4 class="ex-title">Conditional Value (if else inside)</h4>
+        <p class="ex-desc">Label numbers as even or odd</p>
+        <pre class="code-block">result = {x: ("Even" if x % 2 == 0 else "Odd") for x in range(5)}
+print(result)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">{0: 'Even', 1: 'Odd', 2: 'Even', 3: 'Odd', 4: 'Even'}</code></div>
+      </div>
+
+      <div class="ex-card">
+        <h4 class="ex-title">Using Strings with Transformation</h4>
+        <pre class="code-block">words = ["python", "java", "c"]
+result = {word: word.upper() for word in words}
+print(result)</pre>
+        <div class="output-box"><span class="output-label">Output</span><code class="output-code">{'python': 'PYTHON', 'java': 'JAVA', 'c': 'C'}</code></div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="content-section" id="sec-quiz">
+      <h2 class="section-title">Practice Quiz</h2>
+      <p class="paragraph" style="margin-bottom:24px;">Test your understanding of sequence comprehension in Python. Select the correct answer for each question. Questions change on refresh or when you click Try New Questions.</p>
+
+      <div id="score-area"></div>
+      <div id="quiz-container"></div>
+      <div class="quiz-actions" id="quiz-actions">
+        <button class="primary-btn dim" id="submitBtn" onclick="submitQuiz()">Submit Answers</button>
+        <span class="progress-text" id="progressText">0 of 10 answered</span>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // NAV
+  function toggleNav() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  function showSection(id) {
+    document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + id).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('sidebar').classList.remove('open');
+    window.scrollTo(0, 0);
+  }
+
+  // QUIZ DATA
+  const allQuestions = [
+    { q: "What is the output of [x**2 for x in range(4)]?", o: ["[0, 1, 4, 9]", "[1, 4, 9, 16]", "[0, 2, 4, 6]", "[1, 2, 3, 4]"], c: 0 },
+    { q: "Which comprehension creates a set?", o: ["{} brackets", "[] brackets", "() brackets", "set() function only"], c: 0 },
+    { q: "What does tuple(x for x in range(3)) return?", o: ["(0, 1, 2)", "[0, 1, 2]", "{0, 1, 2}", "Error"], c: 0 },
+    { q: "List comprehension with condition: [x for x in range(10) if x % 2 == 0] gives?", o: ["[0, 2, 4, 6, 8]", "[1, 3, 5, 7, 9]", "[2, 4, 6, 8, 10]", "[0, 1, 2, 3, 4]"], c: 0 },
+    { q: "What is the key difference between a tuple and a list?", o: ["Tuples are immutable", "Lists are immutable", "Tuples are unordered", "Lists cannot store strings"], c: 0 },
+    { q: "Which syntax is correct for dictionary comprehension?", o: ["{k: v for k, v in items}", "[k: v for k, v in items]", "(k: v for k, v in items)", "dict[k: v for k, v in items]"], c: 0 },
+    { q: "What does {x: x**2 for x in range(3)} produce?", o: ["{0: 0, 1: 1, 2: 4}", "{1: 1, 2: 4, 3: 9}", "[0, 1, 4]", "(0, 1, 4)"], c: 0 },
+    { q: "Set comprehension automatically removes what?", o: ["Duplicate values", "Negative values", "String values", "Zero values"], c: 0 },
+    { q: "Where does the if else go in list comprehension for modification?", o: ["Before the for keyword", "After the for keyword", "After the iterable", "Outside the brackets"], c: 0 },
+    { q: "What is the output of tuple(word.upper() for word in ['hi','bye'])?", o: ["('HI', 'BYE')", "['HI', 'BYE']", "{'HI', 'BYE'}", "Error"], c: 0 },
+    { q: "Which of these is NOT a type of sequence comprehension in Python?", o: ["Array comprehension", "List comprehension", "Set comprehension", "Dictionary comprehension"], c: 0 },
+    { q: 'What does ["Even" if x%2==0 else "Odd" for x in [1,2]] return?', o: ["['Odd', 'Even']", "['Even', 'Odd']", "[1, 2]", "Error"], c: 0 },
+    { q: "In {word: len(word) for word in ['cat','dog']}, what are the values?", o: ["3 and 3", "'cat' and 'dog'", "0 and 1", "None"], c: 0 },
+    { q: "What happens if you use () for comprehension without tuple()?", o: ["Creates a generator", "Creates a tuple", "Creates a list", "Raises an error"], c: 0 },
+    { q: "Nested list comprehension [(x,y) for x in range(2) for y in range(2)] produces how many pairs?", o: ["4", "2", "8", "6"], c: 0 },
+    { q: "Which is a valid set comprehension to get vowels from a string?", o: ["{c for c in 'hello' if c in 'aeiou'}", "[c for c in 'hello' if c in 'aeiou']", "(c for c in 'hello' if c in 'aeiou')", "set[c for c in 'hello']"], c: 0 },
+    { q: "What type does {x for x in [1,1,2,2,3]} return?", o: ["set", "list", "tuple", "dict"], c: 0 },
+    { q: "In dictionary comprehension, what separates key and value?", o: ["Colon (:)", "Comma (,)", "Arrow (->)", "Equals (=)"], c: 0 },
+    { q: "What is the result of [x*2 for x in 'abc']?", o: ["['aa', 'bb', 'cc']", "[2, 4, 6]", "['a2', 'b2', 'c2']", "Error"], c: 0 },
+    { q: "Can you modify elements of a tuple after creation?", o: ["No, tuples are immutable", "Yes, using index", "Yes, using append", "Yes, using insert"], c: 0 },
+  ];
+
+  let currentQuestions = [];
+  let answers = {};
+  let submitted = false;
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function loadQuiz() {
+    currentQuestions = shuffle(allQuestions).slice(0, 10);
+    answers = {};
+    submitted = false;
+    document.getElementById('score-area').innerHTML = '';
+    renderQuiz();
+    updateProgress();
+  }
+
+  function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    let html = '';
+    currentQuestions.forEach((q, qi) => {
+      const letters = ['A', 'B', 'C', 'D'];
+      html += '<div class="question-card" id="qcard-' + qi + '">';
+      html += '<p class="question-text"><span class="q-num">Q' + (qi + 1) + '.</span> ' + escapeHtml(q.q) + '</p>';
+      html += '<div class="options-grid">';
+      q.o.forEach((opt, oi) => {
+        html += '<button class="option-btn" id="opt-' + qi + '-' + oi + '" onclick="selectOption(' + qi + ',' + oi + ')">';
+        html += '<span class="opt-letter" id="letter-' + qi + '-' + oi + '">' + letters[oi] + '</span>';
+        html += '<span>' + escapeHtml(opt) + '</span>';
+        html += '</button>';
+      });
+      html += '</div></div>';
+    });
+    container.innerHTML = html;
+
+    const actions = document.getElementById('quiz-actions');
+    actions.innerHTML = '<button class="primary-btn dim" id="submitBtn" onclick="submitQuiz()">Submit Answers</button>' +
+      '<span class="progress-text" id="progressText">0 of 10 answered</span>';
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function selectOption(qi, oi) {
+    if (submitted) return;
+    answers[qi] = oi;
+
+    // Clear previous selection for this question
+    for (let i = 0; i < 4; i++) {
+      const btn = document.getElementById('opt-' + qi + '-' + i);
+      const letter = document.getElementById('letter-' + qi + '-' + i);
+      if (btn) { btn.classList.remove('selected'); }
+      if (letter) { letter.classList.remove('active'); }
+    }
+    // Set new selection
+    const btn = document.getElementById('opt-' + qi + '-' + oi);
+    const letter = document.getElementById('letter-' + qi + '-' + oi);
+    if (btn) btn.classList.add('selected');
+    if (letter) letter.classList.add('active');
+
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const count = Object.keys(answers).length;
+    const prog = document.getElementById('progressText');
+    const btn = document.getElementById('submitBtn');
+    if (prog) prog.textContent = count + ' of 10 answered';
+    if (btn) {
+      if (count === 10) { btn.classList.remove('dim'); }
+      else { btn.classList.add('dim'); }
+    }
+  }
+
+  function submitQuiz() {
+    if (Object.keys(answers).length < 10 || submitted) return;
+    submitted = true;
+
+    let score = 0;
+    currentQuestions.forEach((q, qi) => {
+      const selected = answers[qi];
+      const correct = q.c;
+      const card = document.getElementById('qcard-' + qi);
+
+      if (selected === correct) {
+        score++;
+        card.style.borderLeftColor = '#276749';
+      } else {
+        card.style.borderLeftColor = '#c53030';
+      }
+
+      // Style all options
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById('opt-' + qi + '-' + i);
+        const letter = document.getElementById('letter-' + qi + '-' + i);
+        btn.classList.add('disabled');
+        btn.classList.remove('selected');
+        letter.classList.remove('active');
+
+        if (i === correct) {
+          btn.classList.add('correct');
+          letter.classList.add('correct-l');
+        } else if (i === selected && i !== correct) {
+          btn.classList.add('wrong');
+          letter.classList.add('wrong-l');
+        }
+      }
+    });
+
+    // Show score
+    let bgColor, borderColor, message;
+    if (score >= 7) { bgColor = '#f0fff4'; borderColor = '#276749'; }
+    else if (score >= 4) { bgColor = '#fffff0'; borderColor = '#975a16'; }
+    else { bgColor = '#fff5f5'; borderColor = '#c53030'; }
+
+    if (score === 10) message = 'Perfect score. Excellent work.';
+    else if (score >= 7) message = 'Great job. You have a strong understanding.';
+    else if (score >= 4) message = 'Good effort. Review the topics you missed.';
+    else message = 'Keep practicing. Revisit the concepts above.';
+
+    document.getElementById('score-area').innerHTML =
+      '<div class="score-card" style="background:' + bgColor + ';border-color:' + borderColor + '">' +
+      '<div class="score-num">' + score + ' / 10</div>' +
+      '<div class="score-text">' + message + '</div></div>';
+
+    // Update actions
+    document.getElementById('quiz-actions').innerHTML =
+      '<button class="primary-btn" onclick="loadQuiz()">Try New Questions</button>';
+
+    window.scrollTo({ top: document.getElementById('sec-quiz').offsetTop, behavior: 'smooth' });
+  }
+
+  // Init quiz on load
+  loadQuiz();
+</script>
+
+</body>
+</html>
